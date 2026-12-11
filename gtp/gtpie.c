@@ -317,7 +317,7 @@ int gtpie_decaps(union gtpie_member *ie[], int version, const void *pack,
 
 	memset(ie, 0, sizeof(union gtpie_member *) * GTPIE_SIZE);
 
-	while ((p < end) && (j < GTPIE_SIZE)) {
+	while (p < end) {
 		if (GTPIE_DEBUG) {
 			printf("The packet looks like this:\n");
 			for (i = 0; i < (end - p); i++) {
@@ -327,6 +327,12 @@ int gtpie_decaps(union gtpie_member *ie[], int version, const void *pack,
 					printf("\n");
 			};
 			printf("\n");
+		}
+
+		if (j == GTPIE_SIZE) {
+			if (GTPIE_DEBUG)
+				printf("GTPIE too many elements.\n");
+			return EOF;	/* We received too many information elements */
 		}
 
 		switch (*p) {
@@ -343,137 +349,107 @@ int gtpie_decaps(union gtpie_member *ie[], int version, const void *pack,
 		case GTPIE_RP:
 		case GTPIE_MS_NOT_REACH:
 		case GTPIE_BCM:
-			if (j < GTPIE_SIZE) {
-				ie[j] = (union gtpie_member *)p;
-				if (GTPIE_DEBUG)
-					printf
-					    ("GTPIE TV1 found. Type %d, value %d\n",
-					     ie[j]->tv1.t, ie[j]->tv1.v);
-				p += 1 + 1;
-				j++;
-			}
+			ie[j] = (union gtpie_member *)p;
+			if (GTPIE_DEBUG)
+				printf("GTPIE TV1 found. Type %d, value %d\n",
+				       ie[j]->tv1.t, ie[j]->tv1.v);
+			p += 1 + 1;
+			j++;
 			break;
 		case GTPIE_FL_DI:	/* TV GTPIE types with value length 2 or 4 */
 		case GTPIE_FL_C:
 			if (version != 0) {
-				if (j < GTPIE_SIZE) {	/* GTPIE_TEI_DI & GTPIE_TEI_C with length 4 */
-					/* case GTPIE_TEI_DI: gtp1 */
-					/* case GTPIE_TEI_C:  gtp1 */
-					ie[j] = (union gtpie_member *)p;
-					if (GTPIE_DEBUG)
-						printf
-						    ("GTPIE TV 4 found. Type %d, value %d\n",
-						     ie[j]->tv4.t,
-						     ie[j]->tv4.v);
-					p += 1 + 4;
-					j++;
-				}
+				/* GTPIE_TEI_DI & GTPIE_TEI_C with length 4 */
+				/* case GTPIE_TEI_DI: gtp1 */
+				/* case GTPIE_TEI_C:  gtp1 */
+				ie[j] = (union gtpie_member *)p;
+				if (GTPIE_DEBUG)
+					printf("GTPIE TV 4 found. Type %d, value %d\n",
+					       ie[j]->tv4.t, ie[j]->tv4.v);
+				p += 1 + 4;
+				j++;
 				break;
 			}
 		case GTPIE_PFI:	/* TV GTPIE types with value length 2 */
 		case GTPIE_CHARGING_C:
 		case GTPIE_TRACE_REF:
 		case GTPIE_TRACE_TYPE:
-			if (j < GTPIE_SIZE) {
-				ie[j] = (union gtpie_member *)p;
-				if (GTPIE_DEBUG)
-					printf
-					    ("GTPIE TV2 found. Type %d, value %d\n",
-					     ie[j]->tv2.t, ie[j]->tv2.v);
-				p += 1 + 2;
-				j++;
-			}
+			ie[j] = (union gtpie_member *)p;
+			if (GTPIE_DEBUG)
+				printf("GTPIE TV2 found. Type %d, value %d\n",
+				       ie[j]->tv2.t, ie[j]->tv2.v);
+			p += 1 + 2;
+			j++;
 			break;
 		case GTPIE_QOS_PROFILE0:	/* TV GTPIE types with value length 3 */
 		case GTPIE_P_TMSI_S:
-			if (j < GTPIE_SIZE) {
-				ie[j] = (union gtpie_member *)p;
-				if (GTPIE_DEBUG)
-					printf
-					    ("GTPIE TV 3 found. Type %d, value %d, %d, %d\n",
-					     ie[j]->tv0.t, ie[j]->tv0.v[0],
-					     ie[j]->tv0.v[1], ie[j]->tv0.v[2]);
-				p += 1 + 3;
-				j++;
-			}
+			ie[j] = (union gtpie_member *)p;
+			if (GTPIE_DEBUG)
+				printf("GTPIE TV 3 found. Type %d, value %d, %d, %d\n",
+				       ie[j]->tv0.t, ie[j]->tv0.v[0],
+				       ie[j]->tv0.v[1], ie[j]->tv0.v[2]);
+			p += 1 + 3;
+			j++;
 			break;
 		case GTPIE_TLLI:	/* TV GTPIE types with value length 4 */
 		case GTPIE_P_TMSI:
 		case GTPIE_CHARGING_ID:
 			/* case GTPIE_TEI_DI: Handled by GTPIE_FL_DI */
 			/* case GTPIE_TEI_C:  Handled by GTPIE_FL_DI */
-			if (j < GTPIE_SIZE) {
-				ie[j] = (union gtpie_member *)p;
-				if (GTPIE_DEBUG)
-					printf
-					    ("GTPIE TV 4 found. Type %d, value %d\n",
-					     ie[j]->tv4.t, ie[j]->tv4.v);
-				p += 1 + 4;
-				j++;
-			}
+			ie[j] = (union gtpie_member *)p;
+			if (GTPIE_DEBUG)
+				printf("GTPIE TV 4 found. Type %d, value %d\n",
+				       ie[j]->tv4.t, ie[j]->tv4.v);
+			p += 1 + 4;
+			j++;
 			break;
 		case GTPIE_TEI_DII:	/* TV GTPIE types with value length 5 */
-			if (j < GTPIE_SIZE) {
-				ie[j] = (union gtpie_member *)p;
-				if (GTPIE_DEBUG)
-					printf("GTPIE TV 5 found. Type %d\n",
-					       ie[j]->tv0.t);
-				p += 1 + 5;
-				j++;
-			}
+			ie[j] = (union gtpie_member *)p;
+			if (GTPIE_DEBUG)
+				printf("GTPIE TV 5 found. Type %d\n",
+				       ie[j]->tv0.t);
+			p += 1 + 5;
+			j++;
 			break;
 		case GTPIE_RAB_CONTEXT:	/* TV GTPIE types with value length 7 */
-			if (j < GTPIE_SIZE) {
-				ie[j] = (union gtpie_member *)p;
-				if (GTPIE_DEBUG)
-					printf("GTPIE TV 7 found. Type %d\n",
-					       ie[j]->tv0.t);
-				p += 1 + 7;
-				j++;
-			}
+			ie[j] = (union gtpie_member *)p;
+			if (GTPIE_DEBUG)
+				printf("GTPIE TV 7 found. Type %d\n",
+				       ie[j]->tv0.t);
+			p += 1 + 7;
+			j++;
 			break;
 		case GTPIE_IMSI:	/* TV GTPIE types with value length 8 */
-			if (j < GTPIE_SIZE) {
-				ie[j] = (union gtpie_member *)p;
-				if (GTPIE_DEBUG)
-					printf
-					    ("GTPIE_IMSI - GTPIE TV 8 found. Type %d, value 0x%llx\n",
-					     ie[j]->tv0.t, ie[j]->tv8.v);
-				p += 1 + 8;
-				j++;
-			}
+			ie[j] = (union gtpie_member *)p;
+			if (GTPIE_DEBUG)
+				printf("GTPIE_IMSI - GTPIE TV 8 found. Type %d, value 0x%llx\n",
+				       ie[j]->tv0.t, ie[j]->tv8.v);
+			p += 1 + 8;
+			j++;
 			break;
 		case GTPIE_RAI:	/* TV GTPIE types with value length 6 */
-			if (j < GTPIE_SIZE) {
-				ie[j] = (union gtpie_member *)p;
-				if (GTPIE_DEBUG)
-					printf
-					    ("GTPIE_RAI - GTPIE TV 6 found. Type %d, value 0x%llx\n",
-					     ie[j]->tv0.t, ie[j]->tv8.v);
-				p += 1 + 6;
-				j++;
-			}
+			ie[j] = (union gtpie_member *)p;
+			if (GTPIE_DEBUG)
+				printf("GTPIE_RAI - GTPIE TV 6 found. Type %d, value 0x%llx\n",
+				       ie[j]->tv0.t, ie[j]->tv8.v);
+			p += 1 + 6;
+			j++;
 			break;
 		case GTPIE_AUTH_TRIPLET:	/* TV GTPIE types with value length 28 */
-			if (j < GTPIE_SIZE) {
-				ie[j] = (union gtpie_member *)p;
-				if (GTPIE_DEBUG)
-					printf("GTPIE TV 28 found. Type %d\n",
-					       ie[j]->tv0.t);
-				p += 1 + 28;
-				j++;
-			}
+			ie[j] = (union gtpie_member *)p;
+			if (GTPIE_DEBUG)
+				printf("GTPIE TV 28 found. Type %d\n",
+				       ie[j]->tv0.t);
+			p += 1 + 28;
+			j++;
 			break;
 		case GTPIE_EXT_HEADER_T:	/* GTP extension header */
-			if (j < GTPIE_SIZE) {
-				ie[j] = (union gtpie_member *)p;
-				if (GTPIE_DEBUG)
-					printf
-					    ("GTPIE GTP extension header found. Type %d\n",
-					     ie[j]->ext.t);
-				p += 2 + ntoh8(ie[j]->ext.l);
-				j++;
-			}
+			ie[j] = (union gtpie_member *)p;
+			if (GTPIE_DEBUG)
+				printf("GTPIE GTP extension header found. Type %d\n",
+				       ie[j]->ext.t);
+			p += 2 + ntoh8(ie[j]->ext.l);
+			j++;
 			break;
 		case GTPIE_EUA:	/* TLV GTPIE types with variable length */
 		case GTPIE_MM_CONTEXT:
@@ -561,14 +537,12 @@ int gtpie_decaps(union gtpie_member *ie[], int version, const void *pack,
 		case GTPIE_ULI_TIMESTAMP:
 		case GTPIE_CHARGING_ADDR:
 		case GTPIE_PRIVATE:
-			if (j < GTPIE_SIZE) {
-				ie[j] = (union gtpie_member *)p;
-				if (GTPIE_DEBUG)
-					printf("GTPIE TLV found. Type %d\n",
-					       ie[j]->tlv.t);
-				p += 3 + ntoh16(ie[j]->tlv.l);
-				j++;
-			}
+			ie[j] = (union gtpie_member *)p;
+			if (GTPIE_DEBUG)
+				printf("GTPIE TLV found. Type %d\n",
+					ie[j]->tlv.t);
+			p += 3 + ntoh16(ie[j]->tlv.l);
+			j++;
 			break;
 		default:
 			if (GTPIE_DEBUG)
@@ -577,21 +551,18 @@ int gtpie_decaps(union gtpie_member *ie[], int version, const void *pack,
 			return EOF;	/* We received something unknown */
 		}
 	}
-	if (p == end) {
-		if (GTPIE_DEBUG)
-			printf("GTPIE normal return. %lx %lx\n",
-			       (unsigned long)p, (unsigned long)end);
-		return 0;	/* We landed at the end of the packet: OK */
-	} else if (!(j < GTPIE_SIZE)) {
-		if (GTPIE_DEBUG)
-			printf("GTPIE too many elements.\n");
-		return EOF;	/* We received too many information elements */
-	} else {
+
+	if (p != end) {
 		if (GTPIE_DEBUG)
 			printf("GTPIE exceeded end of packet. %lx %lx\n",
 			       (unsigned long)p, (unsigned long)end);
 		return EOF;	/* We exceeded the end of the packet: Error */
 	}
+
+	if (GTPIE_DEBUG)
+		printf("GTPIE normal return. %lx %lx\n",
+			(unsigned long)p, (unsigned long)end);
+	return 0;	/* We landed at the end of the packet: OK */
 }
 
 /*! Encode GTP packet payload from Array of Information Elements.
