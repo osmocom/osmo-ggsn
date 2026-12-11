@@ -205,7 +205,7 @@ struct pdp_t {
 	uint8_t reorder;	/* Specifies whether the GGSN shall reorder N-PDUs received from the SGSN / Specifies whether the SGSN shall reorder N-PDUs before delivering the N-PSUs to the MS. (1 bit) */
 	struct ul255_t pco_req;	/* Requested packet control options. */
 	struct ul255_t pco_neg;	/* Negotiated packet control options. */
-	uint32_t selmode;	/* Selection mode. */
+	uint8_t selmode;	/* Selection mode. */
 	struct ul255_t rattype;	/* Radio Access Technology Type */
 	int rattype_given;	/* Radio Access Technology Type given */
 	struct ul255_t userloc;	/* User Location Information  */

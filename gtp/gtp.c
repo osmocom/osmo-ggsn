@@ -2002,8 +2002,7 @@ static int gtp_create_pdp_ind(struct gsn_t *gsn, int version,
 
 	if (!linked_pdp) {	/* Not Secondary PDP Context Activation Procedure */
 		/* Selection mode (conditional) */
-		if (gtpie_gettv0(ie, GTPIE_SELECTION_MODE, 0,
-				 &pdp->selmode, sizeof(pdp->selmode))) {
+		if (gtpie_gettv1(ie, GTPIE_SELECTION_MODE, 0, &pdp->selmode)) {
 			rate_ctr_inc2(gsn->ctrg, GSN_CTR_PKT_MISSING);
 			GTP_LOGPKG(LOGL_ERROR, peer, pack,
 				    len, "Missing mandatory information field\n");
