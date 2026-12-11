@@ -3662,6 +3662,7 @@ int gtp_decaps1u(struct gsn_t *gsn)
 	struct gtp1_header_short *pheader;
 	uint8_t version;
 	int fd = gsn->fd1u;
+	unsigned int hlen;
 
 	/* TODO: Need strategy of userspace buffering and blocking */
 	/* Currently read is non-blocking and send is blocking. */
@@ -3727,8 +3728,10 @@ int gtp_decaps1u(struct gsn_t *gsn)
 			continue;
 		}
 
+		hlen = (pheader->flags & 0x07) ? GTP1_HEADER_SIZE_LONG : GTP1_HEADER_SIZE_SHORT;
+
 		/* Check length of packet */
-		if (status < GTP1_HEADER_SIZE_SHORT) {
+		if (status < hlen) {
 			rate_ctr_inc2(gsn->ctrg, GSN_CTR_PKT_TOOSHORT);
 			GTP_LOGPKG(LOGL_ERROR, &peer, buffer,
 				    status, "GTP packet too short\n");
@@ -3737,7 +3740,7 @@ int gtp_decaps1u(struct gsn_t *gsn)
 
 		/* Check packet length field versus length of packet */
 		if (status !=
-		    (ntoh16(pheader->length) + GTP1_HEADER_SIZE_SHORT)) {
+		    (GTP1_HEADER_SIZE_SHORT + ntoh16(pheader->length))) {
 			rate_ctr_inc2(gsn->ctrg, GSN_CTR_PKT_TOOSHORT);
 			GTP_LOGPKG(LOGL_ERROR, &peer, buffer,
 				    status,
