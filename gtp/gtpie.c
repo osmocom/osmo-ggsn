@@ -448,6 +448,12 @@ int gtpie_decaps(union gtpie_member *ie[], int version, const void *pack,
 			if (GTPIE_DEBUG)
 				printf("GTPIE GTP extension header found. Type %d\n",
 				       ie[j]->ext.t);
+			if (p + 2 > end) { /* Is L field within read buffer bounds? */
+				if (GTPIE_DEBUG)
+					printf("GTPIE exceeded end of packet. %lx %lx\n",
+					(unsigned long)p, (unsigned long)end);
+				return EOF;	/* We exceeded the end of the packet: Error */
+			}
 			p += 2 + ntoh8(ie[j]->ext.l);
 			j++;
 			break;
@@ -541,6 +547,12 @@ int gtpie_decaps(union gtpie_member *ie[], int version, const void *pack,
 			if (GTPIE_DEBUG)
 				printf("GTPIE TLV found. Type %d\n",
 					ie[j]->tlv.t);
+			if (p + 3 > end) { /* Is L field within read buffer bounds? */
+				if (GTPIE_DEBUG)
+					printf("GTPIE exceeded end of packet. %lx %lx\n",
+					(unsigned long)p, (unsigned long)end);
+				return EOF;	/* We exceeded the end of the packet: Error */
+			}
 			p += 3 + ntoh16(ie[j]->tlv.l);
 			j++;
 			break;
